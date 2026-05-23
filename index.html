@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grim Voice Modulator - Warhammer Voice Changer</title>
+  <!-- SEO & PWA Meta -->
+  <meta name="description" content="A premium real-time voice changer PWA for Warhammer RPG games. Speak into your mic or upload files to morph your voice into Orks, Trolls, Goblins, Demons, and more.">
+  <meta name="theme-color" content="#0c0c0e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- Style -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Tone.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.3.5/Tone.js"></script>
+</head>
+<body data-theme="custom">
+  <div class="background-radial-glow"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo-container">
+        <h1 id="app-title" class="title-gothic">Grim Voice Modulator</h1>
+      </div>
+      <p class="subtitle">Warhammer RPG Soundboard & Real-time Mutator</p>
+      <div class="feedback-warning" id="feedback-alert">
+        <span class="warning-icon">⚠️</span> 
+        <span><strong>Headphones Strongly Recommended:</strong> Real-time microphone input will feed back and screech if outputting through open speakers!</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="workspace-grid">
+      
+      <!-- Column 1: Input Desk -->
+      <section class="desk-panel input-desk" id="panel-input">
+        <h2 class="panel-title">1. Audio Source</h2>
+        
+        <!-- Mic Controls -->
+        <div class="control-card mic-card">
+          <h3>Microphone Input</h3>
+          <div class="mic-toggle-container">
+            <button id="btn-mic-toggle" class="btn btn-primary btn-glow">
+              <span class="btn-icon">🎤</span>
+              <span id="txt-mic-status">Activate Mic</span>
+            </button>
+            <div id="mic-active-glow" class="glow-indicator"></div>
+          </div>
+          <div class="monitor-toggle-row">
+            <input type="checkbox" id="chk-monitor" checked>
+            <label for="chk-monitor">🔈 Monitor (Hear yourself in speakers)</label>
+          </div>
+          <p class="card-caption">Speak into your mic to change your voice in real time.</p>
+        </div>
+
+        <!-- File Upload / Dropzone -->
+        <div class="control-card file-card">
+          <h3>Voice File Player</h3>
+          <div id="dropzone" class="dropzone">
+            <span class="drop-icon">📤</span>
+            <p id="dropzone-text">Drag & drop voice file or click to browse</p>
+            <span class="dropzone-sub">Supports MP3, WAV, OGG, M4A</span>
+            <input type="file" id="file-input" accept="audio/*" style="display: none;">
+          </div>
+          
+          <div id="file-player-controls" class="file-player-controls hidden">
+            <div class="file-details">
+              <span class="file-name" id="loaded-file-name">filename.mp3</span>
+              <span class="file-duration" id="loaded-file-duration">0:00</span>
+            </div>
+            <div class="player-buttons">
+              <button id="btn-play-file" class="btn btn-secondary">
+                <span class="btn-icon">▶</span> Play
+              </button>
+              <button id="btn-stop-file" class="btn btn-secondary">
+                <span class="btn-icon">■</span> Stop
+              </button>
+            </div>
+            <div class="progress-bar-container">
+              <div id="player-progress" class="player-progress"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Presets Desk -->
+      <section class="desk-panel presets-desk" id="panel-presets">
+        <h2 class="panel-title">2. Choose Creature</h2>
+        
+        <!-- Category Tabs -->
+        <div class="tab-header" role="tablist">
+          <button class="tab-btn active" data-tab="greenskins" role="tab" aria-selected="true" id="tab-greenskins">Greenskins</button>
+          <button class="tab-btn" data-tab="trolls" role="tab" aria-selected="false" id="tab-trolls">Trolls</button>
+          <button class="tab-btn" data-tab="magic" role="tab" aria-selected="false" id="tab-magic">Monsters</button>
+          <button class="tab-btn" data-tab="alliance" role="tab" aria-selected="false" id="tab-alliance">Alliance</button>
+          <button class="tab-btn" data-tab="custom-tab" role="tab" aria-selected="false" id="tab-custom">Custom</button>
+        </div>
+
+        <!-- Tab Content: Voice Grids -->
+        <div class="tab-body">
+          <!-- Greenskins -->
+          <div class="voice-grid active" id="grid-greenskins">
+            <button class="voice-card" data-voice="ork_boss" id="vc-ork-boss">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">👹</span>
+              <span class="voice-name">Ork Boss</span>
+              <span class="voice-desc">Ultra-deep, booming warlord roar</span>
+            </button>
+            <button class="voice-card" data-voice="ork_brute" id="vc-ork-brute">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🧌</span>
+              <span class="voice-name">Ork Brute</span>
+              <span class="voice-desc">Guttural, distorted raw muscle</span>
+            </button>
+            <button class="voice-card" data-voice="ork_grunt" id="vc-ork-grunt">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🔨</span>
+              <span class="voice-name">Ork Grunt</span>
+              <span class="voice-desc">Aggressive, medium pitch growl</span>
+            </button>
+            <button class="voice-card" data-voice="goblin_boss" id="vc-gob_boss">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">👺</span>
+              <span class="voice-name">Goblin Boss</span>
+              <span class="voice-desc">Sharp, squeaky raspy general</span>
+            </button>
+            <button class="voice-card" data-voice="goblin_soldier" id="vc-gob_soldier">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🗡️</span>
+              <span class="voice-name">Goblin Soldier</span>
+              <span class="voice-desc">Very high, squeaky, nasal chatter</span>
+            </button>
+            <button class="voice-card" data-voice="snotling" id="vc-snotling">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🐭</span>
+              <span class="voice-name">Snotling</span>
+              <span class="voice-desc">Ultra-high, hyperactive squeaks</span>
+            </button>
+          </div>
+
+          <!-- Trolls -->
+          <div class="voice-grid" id="grid-trolls">
+            <button class="voice-card" data-voice="cave_troll" id="vc-cave-troll">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🪵</span>
+              <span class="voice-name">Cave Troll</span>
+              <span class="voice-desc">Deep, mud-choked rumbling growl</span>
+            </button>
+            <button class="voice-card" data-voice="ice_troll" id="vc-ice-troll">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">❄️</span>
+              <span class="voice-name">Ice Troll</span>
+              <span class="voice-desc">Hollow, freezing echoes</span>
+            </button>
+            <button class="voice-card" data-voice="rock_troll" id="vc-rock-troll">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🪨</span>
+              <span class="voice-name">Rock Troll</span>
+              <span class="voice-desc">Earthy, stone-grinding sub-bass</span>
+            </button>
+          </div>
+
+          <!-- Monsters & Magic -->
+          <div class="voice-grid" id="grid-magic">
+            <button class="voice-card" data-voice="demon" id="vc-demon">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🔥</span>
+              <span class="voice-name">Demonic Lord</span>
+              <span class="voice-desc">Double-voiced hellish Chaos tone</span>
+            </button>
+            <button class="voice-card" data-voice="ghost" id="vc-ghost">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">👻</span>
+              <span class="voice-name">Ethereal Wraith</span>
+              <span class="voice-desc">Ghostly whispers, heavy echo</span>
+            </button>
+            <button class="voice-card" data-voice="automaton" id="vc-automaton">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">⚙️</span>
+              <span class="voice-name">Iron Automaton</span>
+              <span class="voice-desc">Metallic, ring-modulated bot</span>
+            </button>
+            <button class="voice-card" data-voice="skaven" id="vc-skaven">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🐀</span>
+              <span class="voice-name">Skaven Ratman</span>
+              <span class="voice-desc">Chittering, nervous, rapid pitch</span>
+            </button>
+          </div>
+
+          <!-- Alliance -->
+          <div class="voice-grid" id="grid-alliance">
+            <button class="voice-card" data-voice="dwarf" id="vc-dwarf">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🍺</span>
+              <span class="voice-name">Dwarf Slayer</span>
+              <span class="voice-desc">Gravelly, booming, warm chest tone</span>
+            </button>
+            <button class="voice-card" data-voice="elf" id="vc-elf">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🧝</span>
+              <span class="voice-name">Elven Mage</span>
+              <span class="voice-desc">Smooth, magical shimmering pitch</span>
+            </button>
+          </div>
+
+          <!-- Custom -->
+          <div class="voice-grid" id="grid-custom">
+            <button class="voice-card active" data-voice="custom" id="vc-custom-card">
+              <div class="card-glow"></div>
+              <span class="voice-emoji">🧪</span>
+              <span class="voice-name">The Alchemist</span>
+              <span class="voice-desc">Unlock and tweak all sliders below</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Fine Tuning & Visualizer -->
+      <section class="desk-panel tuning-desk" id="panel-tuning">
+        <h2 class="panel-title">3. Visualizer & Tuning</h2>
+        
+        <!-- Waveform Visualizer -->
+        <div class="visualizer-card">
+          <canvas id="canvas-visualizer" class="canvas-visualizer"></canvas>
+          <div class="visualizer-overlay" id="visualizer-idle-txt">Awaiting Audio...</div>
+        </div>
+
+        <!-- Sliders container -->
+        <div class="sliders-container">
+          <!-- Pitch Shift -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-pitch">Pitch Shift (Semitones)</label>
+              <span class="slider-val" id="val-pitch">0</span>
+            </div>
+            <input type="range" id="slide-pitch" min="-24" max="24" step="1" value="0" class="slider-input">
+          </div>
+
+          <!-- Distortion -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-distortion">Distortion Drive</label>
+              <span class="slider-val" id="val-distortion">0%</span>
+            </div>
+            <input type="range" id="slide-distortion" min="0" max="1" step="0.05" value="0" class="slider-input">
+          </div>
+
+          <!-- Bitcrush -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-bitcrush">Digital Degradation (Bitcrush)</label>
+              <span class="slider-val" id="val-bitcrush">Off</span>
+            </div>
+            <input type="range" id="slide-bitcrush" min="0" max="16" step="1" value="0" class="slider-input">
+          </div>
+
+          <!-- Feedback Delay -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-delay-feedback">Echo / Feedback Delay</label>
+              <span class="slider-val" id="val-delay">Off</span>
+            </div>
+            <input type="range" id="slide-delay-feedback" min="0" max="0.9" step="0.05" value="0" class="slider-input">
+          </div>
+
+          <!-- Reverb Size/Mix -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-reverb-mix">Cavernous Reverb</label>
+              <span class="slider-val" id="val-reverb">Off</span>
+            </div>
+            <input type="range" id="slide-reverb-mix" min="0" max="1" step="0.05" value="0" class="slider-input">
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slide-filter-freq">Frequency Filter (Low/High)</label>
+              <span class="slider-val" id="val-filter">Bypassed</span>
+            </div>
+            <div class="filter-controls-row">
+              <input type="range" id="slide-filter-freq" min="100" max="12000" step="100" value="12000" class="slider-input">
+              <div class="filter-type-toggle">
+                <button id="btn-filter-type" class="btn btn-mini btn-secondary" title="Switch lowpass / highpass">Lowpass</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Column: Recording Desk -->
+      <section class="desk-panel recording-desk" id="panel-recording">
+        <h2 class="panel-title">4. Recording Console</h2>
+        <div class="recording-layout">
+          <!-- Record Button -->
+          <div class="recording-btn-cell">
+            <button id="btn-record" class="btn btn-record" disabled>
+              <div class="record-core"></div>
+            </button>
+            <span class="record-label" id="txt-record-btn">Record Mutated Voice</span>
+          </div>
+
+          <!-- Status Indicator -->
+          <div class="recording-status-cell">
+            <div class="status-indicator">
+              <div id="status-dot" class="status-dot"></div>
+              <span id="txt-status-text">Audio system not loaded. Activate mic or play file.</span>
+            </div>
+            <div class="timer-display" id="txt-timer">00:00</div>
+          </div>
+
+          <!-- Playback and Download -->
+          <div class="recording-actions-cell">
+            <div class="playback-container">
+              <audio id="audio-playback" controls class="hidden"></audio>
+            </div>
+            <button id="btn-download" class="btn btn-success btn-glow hidden" disabled>
+              <span class="btn-icon">💾</span> Download File
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    
+    <footer class="app-footer">
+      <p>Grim Voice Modulator v1.0.0 | Designed for Warhammer Fantasy Roleplay & Old World RPGs</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
